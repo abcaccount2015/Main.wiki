@@ -504,7 +504,7 @@ In this example the ^function() is evaluated when we are making the decision to 
 
 Filter functions are not just for replies, and they can be applied to triggers too:
 ```
-+ I like *            | ^not(fish)
++ I like *                | ^not(fish)
 - I like <cap1>, too!
 ```
 
@@ -618,11 +618,11 @@ Nostay can be used to bounce from one topic, but return back to the previous top
 As noted earlier, the topic logic has improved to allow for easier scripting, and your bot should have access to more gambits. It is important that your topics have well defined keywords, this will help when trying to figure out what topic to check next.
 
 The basic flow for each message cycle is as follows (keep in mind that system topics will never appear in the normal flow):
-1. Pre topic
-2. Current topic
-3. Next best matched topic(s)
-4. Any remaining topics
-5. Post topic.
+<ol> Pre topic <ol>
+<ol> Current topic <ol>
+<ol> Next best matched topic(s) <ol>
+<ol> Any remaining topics <ol>
+<ol> Post topic. <ol>
 
 You can match more than once. Providing your match does not produce any output, the system will keep looking for matches. This is extra helpful when you have plugins or functions that try to do extra parsing on the message or make assumptions that may be false.
 Note that the goal of SuperScript is to create human-like chatbots, and this is why the topic flow is not as deterministic as RiveScript or Hubot. The lack of keep and arbitrary feeling rules for picking or switching topics makes creating deterministic bots more difficult, but it is better for simulating how real people act (“Hey, I got bored and changed the topic to something else, maybe”).
