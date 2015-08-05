@@ -16,6 +16,7 @@ SuperScript is a dialog system + bot engine for creating human-like conversation
 
 The message pipeline contains many steps, and varies from other implementations. When input comes into the system we convert the input into a message object. The message object contains multiple permutations of the original object and has been analyzed for parts of speech and question classification. The message is first handled by the reasoning system, before being sent to the dialog engine for processing.
 
+<hr>
 ## Terminology
 
 * **Topic**: the main entry point into your application. All your conversations start within a topic depending on what exactly was said the first topic could vary. SuperScript will continue to search topics until it finds a matching gambit, then replies. A topic includes one or more gambits, and each gambit includes at least one reply.
@@ -24,6 +25,7 @@ The message pipeline contains many steps, and varies from other implementations.
 * **Input**: the message sent by the user to the bot.
 * **Reply**: a specific reply given by the bot under certain conditions, and is part of a gambit. A reply can also have a series of gambits attached to them thus creating a thread of conversation.
 
+<hr>
 ## Triggers
 
 Triggers form the basis of all chat conversation and create a regular expression to match input on. In SuperScript, triggers are identified by `+ ` in front of them, and replies by `- `. The example below is a simple gambit and includes a trigger and a reply:
@@ -118,9 +120,9 @@ The above will now match Hello John Doe but fail to match hello or hello John. T
 ```
 + hello *(2-4)
 ```
-These are useful if you want to capture, let’s say, at least 2 words but no more than four words. The syntax is ***(min-max)**. The above example will match **hello John Doe, hello John and Mary Doe**, but will fail to match **hello John or hello John, Joe and Mary Doe**.
+These are useful if you want to capture, let’s say, at least 2 words but no more than four words. The syntax is ** *(min-max) **. The above example will match **hello John Doe, hello John and Mary Doe**, but will fail to match **hello John or hello John, Joe and Mary Doe**.
 
-If you use ***(n)**, this is the equivalent of ***n** (exact length wildcards). The wildcards are captured by the system and can be used in replies.
+If you use ** *(n) **, this is the equivalent of ** *n ** (exact length wildcards). The wildcards are captured by the system and can be used in replies.
 
 ## Alternates
 Alternates are used when you have a range of words that could fit into the rule, but one is required.
@@ -142,6 +144,7 @@ The above will match all these inputs:
 
 Optionals are not captured by the system.
 
+
 ## Wordnet expansion
 WordNet is a database of words and ontology including hypernym, synonyms and lots of other neat relationships between words. SuperScript is using the raw WordNet library, as well it has expanded it to include fact tuples and provide even more relationships, through its scripted fact graph database.
 These terms are expanded by using a tilde ~ before the word you want to expand.
@@ -154,14 +157,15 @@ This example will match any of these:
 * I care for soccer
 * I prefer lacrosse
 
+
 ## Parts of speech
 When input comes into the system, we tag it and analyze it to help make sense of what is being said. SuperScript has a few tagged keywords you can use in triggers. These tags can also have a numeric value attached to them to get even more specific
-* <noun>, <nounN>, <nouns>
-* <adjective>, <adjectiveN>, <adjectives>
-* <verb>, <verbN>, <verbs>
-* <adverb>, <adverbN>, <adverbs>
-* <pronoun>, <pronounN> <pronouns>
-* <name>, <nameN>, <names>
+* `<noun>, <nounN>, <nouns>`
+* `<adjective>, <adjectiveN>, <adjectives>`
+* `<verb>, <verbN>, <verbs>`
+* `<adverb>, <adverbN>, <adverbs>`
+* `<pronoun>, <pronounN> <pronouns>`
+* `<name>, <nameN>, <names>`
 ```
 + <name1> is [more|less] <adjectives> than <name2>
 ```
@@ -169,7 +173,7 @@ will match **Tom is taller than Mary** or John is less disciplined than Jack.
 
 Note that pronouns are a subclass of nouns, so “I”, “you”, “her” will match both `<noun>` and `<pronoun>`.
 
-For an input like I’m an engineer, the system will normalize it to I am an engineer then tag it:
+For an input like **I’m an engineer**, the system will normalize it to ** I am an engineer** then tag it:
 ```
 taggedWords: 
   [ [ 'I', 'NN' ],
@@ -179,16 +183,18 @@ taggedWords:
 ```
 
 The <noun> only matches the first noun in the lookup, where <nouns> matches all nouns, therefore
-* I am a <noun> will match I am a I 
-* I am a <nouns> Will match I am a I or I am an engineer
-* I am a <noun2> Will match I am a cow or I am an engineer
+* I am a <noun> will match **I am a I **
+* I am a <nouns> Will match **I am a I** or** I am an engineer**
+* I am a <noun2> Will match **I am a cow** or **I am an engineer**
+
 
 ## Question types
 We can identify questions (with or without the ending question mark) in the input, so you can create specific rules (by using ? to begin your trigger pattern in SuperScript, or selecting from the droplist in the editor.
 ```
-+ Will you do *                        | All question types ▾
++ Will you do *                              | All question types ▾
 - Hmmm, let me get back to you on that.
 ```
+
 SuperScript can go one step further and disseminate between different question types:
 * Question word (who, what, where, when, why).
 * Choice questions (this or that)
@@ -213,17 +219,17 @@ We can also match based on the type of input. In the future, we may look at othe
 
 SuperScript supports 8 broad categories and over 40 sub-categories with 80% accuracy:
 
-**ABBR**		**abbreviation**
-  abb		abbreviation
-  exp		expression abbreviated
+**ABBR**                 **abbreviation**
+   abb                 abbreviation
+   exp                 expression abbreviated
 
-**ENTY**		**entities**
-  animal	animals
-  body		organs of body
-  color		colors
-  creative	inventions, books and other creative pieces
-  currency	currency names
-  event		events
+**ENTY**                 **entities**
+   animal                 animals
+   body                 organs of body
+   color                 colors
+   creative                 inventions, books and other creative pieces
+   currency                 currency names
+   event                 events
   food		food
   instrument	musical instrument
   lang		languages
