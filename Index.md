@@ -309,8 +309,9 @@ Let's walk though this example. Some input comes into the system and the open wi
 In conversations like this, we always try to match forward, but once there is no more matches we don't walk back up the tree, we reset back to the Random Topic. Also, * in conversation threads have the same weight as topic level * wildcards.
 
 
-## Replies
+# Replies
 We have seen examples of replies in some of the above examples. Replies appear exactly as they are written–grammar, mistakes and all.
+
 ### Basic replies
 ```
 + Hello *
@@ -344,7 +345,7 @@ will reply with **Hi, good to see you!** or **Hi, great to see you!**. This allo
 
 
 ## Capturing data back
-Sometimes you want to return the result of what was said back to the user in the reply. This is easily done by using the **<cap> **tag in replies.
+Sometimes you want to return the result of what was said back to the user in the reply. This is easily done by using the `<cap>` tag in replies.
 ```
 + my name is *2
 - Nice to meet you, <cap>!
@@ -352,7 +353,7 @@ Sometimes you want to return the result of what was said back to the user in the
 
 In the above example, the input **My name is John Doe** will trigger a reply **Nice to meet you, John Doe!**
 
-If you have more than one thing you want to capture, just add a number to the <cap>:
+If you have more than one thing you want to capture, just add a number to the `<cap>`:
 ```
 + *1 is taller than *2
 - Are you sure that <cap1> is taller than <cap2>?
@@ -360,7 +361,7 @@ If you have more than one thing you want to capture, just add a number to the <c
 * Generic wildcards and optionals are not captured.
 * Variable length, precise length, min-max wildcards, alternates, wordnet keywords and parts of speech are captured.
 
-## Redirecting {@__reply__}
+## Redirecting `{@__reply__}``
 Sometimes you want to reuse the same reply/set of replies in more than one gambit. Instead of duplicating, you can define this set of replies in a new gambit, then redirect to it (we use double underscore to delimit it rather to avoid confusing it with regular gambits, it’s not a technical requirement):
 ```
 + hello my friend
@@ -395,10 +396,14 @@ exports.getWeather = function(city, cb) {
 ```
 
 You can have more than one function in a reply, so this is also valid:
-``` + It is ^callFunction1() and ^callFunction2() ```
+```
++ It is ^callFunction1() and ^callFunction2()
+```
 
 The results of the callback will replace the function name. You can even nest functions within callback replies, so this is valid too.
-``` + ^nestedAFunction() ```
+```
++ ^nestedAFunction()
+```
 
 ```
 exports.nestedAFunction = function(cb) {
@@ -413,10 +418,14 @@ The final reply will be **We are done**. The above example is contrived, remembe
 
 ### what is “this”
 Custom functions are called in their own scope. This is done to give you control over most of the important bits of the system.
-``` this.message ```
+``` 
+this.message
+```
 
 We expose the entire message object which is broken down 12 different ways and includes all the words in raw and lemma form, all the parts-of-speech and even compound 'things' like entities and dates.
-``` this.user ```
+``` 
+this.user
+```
 
 The user who sent the message as we know them. This will allow us to see the past messages in their history, how many conversation replies we have had, and when the conversation started.
 
@@ -428,18 +437,26 @@ this.user.memory.db
 ```
 
 Also, the entire message and reply history from the user (an array of past utterances and replies can accessed using
-``` this.user.__history__ ```
+```
+this.user.__history__
+```
 
 From the user memory you can query a sub-level graph DB for known facts the user may have shared or save new ones.
-``` this.botfacts
-this.botfacts.db ```
+``` 
+this.botfacts
+this.botfacts.db 
+```
 
 This is identical to the sub-level graph for the user except it contains only things about the bot and can be loaded on init.
-``` this.facts
-this.facts.db ```
+``` 
+this.facts
+this.facts.db
+```
 
 This is similar to the users sub-level graph except it contains all the global facts.
-``` this.topicSystem ```
+``` 
+this.topicSystem
+```
 
 We expose the topic system to the plugins in case you want to create a new topic reply or trigger dynamically.
 
