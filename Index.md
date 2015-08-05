@@ -218,9 +218,9 @@ matches **Is your car green or blue?** but will fail to match **Is your car gree
 We can also match based on the type of input. In the future, we may look at other types of classification that follow more linguistic types like speech acts (http://www.wikiwand.com/en/Speech_act) and adjacency pairs.
 
 SuperScript supports 8 broad categories and over 40 sub-categories with 80% accuracy:
-**ABBR**     **abbreviation**
-abb     abbreviation
-   exp                 expression abbreviated
+* **ABBR**     **abbreviation**
+* * abb <nbsp> abbreviation
+* * exp                 expression abbreviated
 
 **ENTY**                 **entities**
    animal                 animals
