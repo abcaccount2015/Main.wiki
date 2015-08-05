@@ -212,9 +212,11 @@ matches **Is your car green or blue?** but will fail to match **Is your car gree
 We can also match based on the type of input. In the future, we may look at other types of classification that follow more linguistic types like speech acts (http://www.wikiwand.com/en/Speech_act) and adjacency pairs.
 
 SuperScript supports 8 broad categories and over 40 sub-categories with 80% accuracy:
+
 **ABBR**		**abbreviation**
   abb		abbreviation
   exp		expression abbreviated
+
 **ENTY**		**entities**
   animal	animals
   body		organs of body
@@ -237,11 +239,13 @@ SuperScript supports 8 broad categories and over 40 sub-categories with 80% accu
   term    	equivalent terms
   vehicle 	vehicles
   word    	words with a special property
+
 **DESC**      	**description and abstract concepts**
   def     	definition of sth.
   desc    	description of sth.
   manner  	manner of an action
   reason  	reasons
+
 **HUM**       	**human beings**
   group   	a group or organization of persons
   ind     	an individual
@@ -253,6 +257,7 @@ SuperScript supports 8 broad categories and over 40 sub-categories with 80% accu
   mountain	mountains
   other   	other locations
   state   	states
+
 **NUM**       	**numeric values**
   code    	postcodes, phone number or other codes
   count   	number of sth.
@@ -297,6 +302,7 @@ In SuperScript syntax, it looks like this:
 ```
 
 Let's walk though this example. Some input comes into the system and the open wildcard matches and replies with **What is your favorite color?**. When the next input comes into the system, we first check the history and see if the previous reply has more dialogue. This is noted by the **% What is your favorite color?** line in SuperScript. We pull the next trigger, in this case it is ***1** meaning one word. The bot then replies with **This is my favorite color, too!**.
+
 In conversations like this, we always try to match forward, but once there is no more matches we don't walk back up the tree, we reset back to the Random Topic. Also, * in conversation threads have the same weight as topic level * wildcards.
 
 
@@ -333,18 +339,451 @@ You can use alternates in replies, same as in inputs:
 ```
 will reply with **Hi, good to see you!** or **Hi, great to see you!**. This allows you to be more diverse in replies, without writing separate replies.
 
+
 ## Capturing data back
 Sometimes you want to return the result of what was said back to the user in the reply. This is easily done by using the **<cap> **tag in replies.
 ```
 + my name is *2
 - Nice to meet you, <cap>!
 ```
-In the above example, the input **My name is John Doe** will trigger a reply **Nice to meet you, John Doe!**
-If you have more than one thing you want to capture, just add a number to the <cap>:
-Input
-*1 is taller than *2
-Reply
-Are you sure that <cap1> is taller than <cap2>?
 
-Generic wildcards and optionals are not captured.
-Variable length, precise length, min-max wildcards, alternates, wordnet keywords and parts of speech are captured.
+In the above example, the input **My name is John Doe** will trigger a reply **Nice to meet you, John Doe!**
+
+If you have more than one thing you want to capture, just add a number to the <cap>:
+```
++ *1 is taller than *2
+- Are you sure that <cap1> is taller than <cap2>?
+```
+* Generic wildcards and optionals are not captured.
+* Variable length, precise length, min-max wildcards, alternates, wordnet keywords and parts of speech are captured.
+
+## Redirecting {@__reply__}
+Sometimes you want to reuse the same reply/set of replies in more than one gambit. Instead of duplicating, you can define this set of replies in a new gambit, then redirect to it (we use double underscore to delimit it rather to avoid confusing it with regular gambits, it’s not a technical requirement):
+```
++ hello my friend
+- {@__greeting__} How are you today?
++ __greeting__
+- Hi there!
+- Hello to you too!
+- Howdy!
+```
+
+will match **Hello my friend!** and reply with one of these three replies:
+* **Hi there! How are you today?**
+* **Hello to you too! How are you today?**
+* **Howdy! How are you today?**
+
+Unlike regular replies, these are truly random (not a random sequence), meaning you can get the same reply even three times in a row. When using a redirect, it should be a NxM random combination, providing each N has a redirect to M.
+
+
+## Custom functions (Plugins)
+
+This is where things get interesting. Replies can execute a custom function where they have access to the entire message object, the user object and other resources like the fact databases. You can also pass parameters to the functions from captured input parts.
+```
++ * weather in <name>?
+- ^getWeather(<cap1>)
+```
+
+Functions are imported from the plugin folder at load time and are async Node.js functions.
+```
+exports.getWeather = function(city, cb) {
+  cb(null, "It is probably sunny in " + city);
+}
+```
+
+You can have more than one function in a reply, so this is also valid:
+``` + It is ^callFunction1() and ^callFunction2() ```
+
+The results of the callback will replace the function name. You can even nest functions within callback replies, so this is valid too.
+``` + ^nestedAFunction() ```
+
+```
+exports.nestedAFunction = function(cb) {
+  cb(null, "We ^nestedBFunction()");
+}
+exports.nestedBFunction = function(cb) {
+  cb(null, "are done");
+}
+```
+
+The final reply will be **We are done**. The above example is contrived, remember you can also require the module and call the function directly from within the plugin code. This is also true for other NPM modules.
+
+### what is “this”
+Custom functions are called in their own scope. This is done to give you control over most of the important bits of the system.
+``` this.message ```
+
+We expose the entire message object which is broken down 12 different ways and includes all the words in raw and lemma form, all the parts-of-speech and even compound 'things' like entities and dates.
+``` this.user ```
+
+The user who sent the message as we know them. This will allow us to see the past messages in their history, how many conversation replies we have had, and when the conversation started.
+
+We also have direct access to the user’s memory.
+
+```
+this.user.memory
+this.user.memory.db
+```
+
+Also, the entire message and reply history from the user (an array of past utterances and replies can accessed using
+``` this.user.__history__ ```
+
+From the user memory you can query a sub-level graph DB for known facts the user may have shared or save new ones.
+``` this.botfacts
+this.botfacts.db ```
+
+This is identical to the sub-level graph for the user except it contains only things about the bot and can be loaded on init.
+``` this.facts
+this.facts.db ```
+
+This is similar to the users sub-level graph except it contains all the global facts.
+``` this.topicSystem ```
+
+We expose the topic system to the plugins in case you want to create a new topic reply or trigger dynamically.
+
+Because you are in the fun wild world of Node.js you can also install any library from NPM and use it, and since the plugs are async, you can even make calls to Databases, API's or other remote web services.
+
+There will be an entire doc on custom functions, but for now, explore this inside the plugins and review the test suite to get a better picture of some of the things possible.
+
+
+### Function examples
+These functions are shipped with SuperScript:
+
+* **^getWeather(location)** will do this
+* **time.js** plugin has these functions for today’s date:
+* * **^getSeason()** returns season (spring, summer, fall, winter)
+* * **^getDate()** returns date (3, January 2015)
+* * **^getDateTomorrow()** returns tommorrow's date (4, January 2015)
+* * **^getTime()** returns "The time is 9:00"
+* * **^getTimeOfDay()** returns "morning", "afternoon" or "night"
+* * **^getDayOfWeek()** returns day of week (Monday, Tuesday)
+* * **^getMonth()** returns month (January)
+* **math.js** plugin allows performing math functions
+* * **^evaluateExpression(parameter)** returns "I think it is (answer)" or "What do I look like, a computer?" if not valid.
+* * **^numToRoman(parameter)** returns "I think it is (the roman number)"
+* * **^numToHex(parameter)** returns "I think it is (hex equivalent)"
+* * **^numToBinary(parameter)** returns "I think it is (binary equivalent)"
+* * **^numMissing(parameters)** returns "I think it is (number)" for a trigger like "what number is missing from 1, 3, 5, 7"
+* * **^numSequence(parameters)** returns "I think it is N" to find a number missing from an arithmetic or geometric sequence
+
+
+## Filter functions
+Filters are used to filter out replies or triggers from being used. They are like using conditional logic in your app, and are actually functions (plugins) which return a TRUE or FALSE value. In the SuperScript Editor, filters have their own text box with an auto complete.
+```
++ i am *1
+- Yes, you are <cap>.               | ^functionX(true)
+- You’re lying, you’re not <cap>!   | ^functionX(false)
+```
+
+In this example the ^function() is evaluated when we are making the decision to pick a reply. Lets see a real example based on one of the Loebner questions.
+```
++ my name is <name>
+- ^save(name,<cap1>)Nice to meet you, <cap1>!               | ^hasName(false)
+- I know, you already told me your name!                    | ^hasName(true)
+```
+**^hasName** checks to see if we know the user’s name, and if we don’t, (false) then we save the name using the **^save function**, then say **Nice to meet you, Name!**. Then when we hit this trigger again, **^hasName(true)** will be filtered in, and reply with a cheeky remark, **I know, you already told me your name!**.
+
+Filter functions are not just for replies, and they can be applied to triggers too:
+```
++ I like *            | ^not(fish)
+- I like <cap1>, too!
+```
+
+The syntax is identical to filters in replies, this function ^not(fish) will return false if the message contains the word fish.
+
+
+## Out of bound data
+
+We can pass extra metadata back to the client, using a specific function, **^addMessageProp(key,value)**. The reply object can have extra properties added on from any reply.
+```
++ can you (text/sms) me the name of the place
+- ^addMessageProp(medium,txt) The Canteen             | ^hasNumber(true)
+- Can I have your phone number, please?               | ^hasNumber(false)
+```
+
+In the above example, if the user asks **Can you text me the name of the place?**, the system will check if the system has the user’s phone number (using the **^hasNumber** filter).
+
+* If the user has a phone number, the generated reply object looks like this:
+```
+{ 
+  string: "34345 Old Yale Rd.", 
+  medium: "txt", 
+  createdAt: "..." 
+}
+```
+
+And is sent to user’s mobile phone number as text (if the system has this defined).
+* If the user does not have a phone number, the reply will be **Can I have your phone number, please?**
+
+The function can be used from any reply, or you can augment the message props variable directly from within any custom function:
+``` this.message.props['key'] = value; ```
+
+Another example can be found here, and returns the color as a HEX RGB value, updating the page background color. You can think of this channel as anything non-text or non-verbal (perhaps an avatar emoji or something else to represent mood etc.).
+
+Another frequent case can be injecting HTML content in the reply:
+```
++ show * car
+- Here’s my car: ^addMessageProp(img,http://www.exoticspotter.com/images/19/18281.jpg)
+```
+
+Rendering these props should be addressed by the client layer (web interface, mobile app, SMS etc.)
+
+## Topics
+A topic is way to group triggers and replies together in some arbitrary, or logical way. There are no limit to how many topics you create. SuperScript will continue to try to find matches for your input outside of your current topic.
+
+All dialogue belongs to a topic and even if you do not select any topics, those triggers and replies will be stored in the random topic.
+
+
+## Creating a new topic
+You can create new topics using the editor, and the topic has these properties:
+* topic name (unique, no spaces)
+* keywords (optional) help with the topic flow
+* system flag (explained later)
+* keep flag (explained later)
+
+Unlike in RiveScript, in SuperScript topics cannot be nested.
+
+
+## Sorting gambits in topics
+
+A topic can include any number of gambits, and the system will try to match them in order. You can sort the gambits in the editor automatically (the greediest trigger will be sorted last), or by drag & drop:
+
+
+
+In SuperScript syntax, the default sorting can be overridden by using {weight=XX} in the input (note that this is different from Rivescript, where weight is used in replies):
+```
++ * {weight=100}
+- Hello there
+
++ hello * {weight=90}
+- Who are you?
+```
+
+In the above example, **Hello John** will be matched by the first rule, because of the weighting.
+
+## Changing to a new topic
+
+To switch to a new topic, you can use {topic=topic_name} in the reply:
+```
++ I like animals
+- Me too! {topic=animals}
+```
+
+If you are in a custom plugin you can also change topics directly by accessing the user object method setTopic(...).
+```
+exports.somefunction = function(cb) {
+  this.user.setTopic("newTopic")
+  cb(null, "")
+}
+```
+
+Topic changing only sets the recommended next topic on the next reply but does not guarantee a match. You could also get false positive matches out of context.
+When the user quits the conversation, the last topic he was in is saved, so next time the user logins, he starts in the same topic.
+
+## Topic hooks
+Everytime the system tries to match an input, there are two special topics that run, one before your current topic, and one after. We call them pre and post hooks or topics. If you need some trigger to be tested on every pass either before or after the regular triggers, this is where you would put it. Pre and Post topics have a slightly different behavior, but function the same as normal topics.
+
+## Topic flags
+Topics can have a flag attached to them that modifies its behaviour. keep, system and nostay.
+
+### Keep flag
+Keep is designed to disable to default behavior of exhausting triggers, if you want the bot to say things over and over again, and apply keep just after the topic definition.
+
+### System flag
+System topics do not appear in the normal topic flow and you must provide your own way to access them, usually the ^respond(topic_name) function works great for that.
+
+### Nostay flag
+Nostay can be used to bounce from one topic, but return back to the previous topic right after. It might be a good way to break the flow up and allow the possibility to change the topic, but not do so forcefully.
+
+## Topic flow
+As noted earlier, the topic logic has improved to allow for easier scripting, and your bot should have access to more gambits. It is important that your topics have well defined keywords, this will help when trying to figure out what topic to check next.
+
+The basic flow for each message cycle is as follows (keep in mind that system topics will never appear in the normal flow):
+1. Pre topic
+2. Current topic
+3. Next best matched topic(s)
+4. Any remaining topics
+5. Post topic.
+
+You can match more than once. Providing your match does not produce any output, the system will keep looking for matches. This is extra helpful when you have plugins or functions that try to do extra parsing on the message or make assumptions that may be false.
+Note that the goal of SuperScript is to create human-like chatbots, and this is why the topic flow is not as deterministic as RiveScript or Hubot. The lack of keep and arbitrary feeling rules for picking or switching topics makes creating deterministic bots more difficult, but it is better for simulating how real people act (“Hey, I got bored and changed the topic to something else, maybe”).
+
+
+## Functions
+**^respond()**
+The ^respond(topic_name) function is used in the reply it takes the current input and check it against the selected topic more matches. Once it gets to the end of the topic it will unwind its way back and continue checking in the normal path.
+```
+**Topic: random**
++ * i *
+- ^respond(i_topic)
++ * you *
+- ^respond(you_topic)
+**Topic: i_topic**
++ i am not *
+- No, you aren’t!
++ i am *1
+- Yes, you are!
+**Topic: you_topic**
++ you are not *
+- No, I am not!
++ you are *1
+- Yes, I am!
+```
+
+When the user says **I am not a robot!** the system will match it with the *** i *** rule and look first for a reply in gambits in **i_topic.**
+
+**^topicRedirect(topic_name,trigger)**
+
+^topicRedirect(topic,trigger) is used in the reply and is very similar to reply redirects except they redirect you to a reply in a specific topic.
+
+```
+**Topic: random**
++ say something random
+- ^topicRedirect(something_random,__say__)
+**Topic: something_random**
++ __say__
+- Wind on the face is not good for you.
+- I watched Mr. Dressup as a kid.
+```
+
+## Knowledge
+This introduces a new element called **facts**. Facts are triples aiming to provide common knowledge to your bot. They can be also used in generating part of a reply, by replacing a word in the reply.
+```
++ I like ~sport
+- Really? Wow, I like ~sport, too!
+```
+
+In this example **~sport** is expanded in both the gambit and reply, and resolved to a sport defined either in wordnet or the fact DB. (For more technical details see sfacts).
+
+## Concepts
+
+Conceptnet is used differently than facts, and can provided actual replies. This lays in plugins at the moment (reason.js). This can be used to to address questions like **What is a X?** and **What is X used for?** or W**here would I put a X?**. It can also be used to resolve information too, like **What color is the sky?**.
+
+## World knowledge
+This is general shared or common knowledge.
+Needs documentation
+
+## Bot knowledge
+This table represents things the bot knows about itself.
+Needs documentation
+
+## User knowledge
+This table is filled by though conversation and using ^save(key,value) and ^createUserFact(s,p,o)
+Needs documentation.
+
+
+# Under the hood
+SuperScript is quite different from other chatbot scripts, despite being inspired by RiveScript and Chatscript
+
+### Architecture
+* SuperScript is JavaScript only and runs only on Node.js
+* It is Asynchronous top to bottom
+* It has handles input differently, the input is converted into a message Object and processed a little differently. The message object contains various other things like parts of speech and words broken down by nouns, adverbs etc.
+* The system is well tested
+* The parsing is broken out into a completely separate step to speed up boot time and allow for other systems to plugin.
+
+### Scripting
+* wildcards are not captured
+* added variable and exact length wildcards (from chatscript)
+* triggers will try to match both raw input and lemmatized input (like chatscript)
+* topics have flags for keeping gambits
+* replies are exhausted by default but can be kept with a keep flag.
+* Wordnet and concept expansion is built in.
+
+Learning has been reimagined as well. The system supports fact triples, and their is a global database as well as a per user memory. The best place to see some examples of the scripting and how the features work is in the tests.
+
+## Debugging
+
+Making sure everything is working can be time consuming and frustrating. Start with the basics, check for warnings and error messages. All of SuperScript uses debug and should make finding the problem much easier.
+```
+$  DEBUG=*,-Utils node_modules/superscript/bin/parse.js
+```
+
+This says, lets see everything except things from the Util library. During the parse setup, we will load Normalizer, Parse each line, then sort the results prior to saving them.
+
+Once you are confident all files, have been properly parsed you will have a data.json file. Or some other file if you choose to output to a different name.
+
+Make sure the file is not empty, null or incomplete. It should have a few sections and each trigger you entered will be in their along with extra metadata.
+
+Start the bot in debug mode.
+```
+$  DEBUG=*,-Utils node server.js
+```
+
+Assuming you copied over the telnet server example. Here is output from my example bot Brit.
+```
+DEBUG=*,-Utils node server.js 
+Script Loading Plugin +0ms ./plugins oppisite
+Script Loading Plugin +3ms ./plugins rhymes
+Script Loading Plugin +0ms ./plugins syllable
+Script Loading Plugin +0ms ./plugins letterLookup
+Script Loading Plugin +0ms ./plugins wordLength
+Script Loading Plugin +0ms ./plugins nextNumber
+Script Loading Plugin +1ms ./plugins createFact
+Script Loading Plugin +0ms ./plugins resolveAdjective
+Script Loading Plugin +0ms ./plugins evaluateExpression
+Script Loading Plugin +0ms ./plugins numToRoman
+Script Loading Plugin +0ms ./plugins numToHex
+Script Loading Plugin +0ms ./plugins numToBinary
+Script Loading Plugin +0ms ./plugins numMissing
+Script Loading Plugin +0ms ./plugins numSequence
+Script Loading Plugin +0ms ./plugins num
+Script Loading Plugin +0ms ./plugins changetopic
+Script Loading Plugin +0ms ./plugins changefunctionreply
+Script Loading Plugin +0ms ./plugins getDOW
+Script Loading Plugin +0ms ./plugins getDate
+Script Loading Plugin +0ms ./plugins getDateTomorrow
+Script Loading Plugin +0ms ./plugins getSeason
+Script Loading Plugin +0ms ./plugins getTime
+Script Loading Plugin +0ms ./plugins getTimeOfDay
+Script Loading Plugin +0ms ./plugins getDayOfWeek
+Script Loading Plugin +0ms ./plugins getMonth
+Script Loading Plugin +0ms ./plugins save
+Script Loading Plugin +0ms ./plugins wordnetDefine
+Script Loading Plugin +0ms ./plugins plural
+Script Loading Plugin +224ms /Users/robellis/projects/bot/brit/plugins aGender
+Script Loading Plugin +0ms /Users/robellis/projects/bot/brit/plugins aBaby
+Script Loading Plugin +0ms /Users/robellis/projects/bot/brit/plugins aLocation
+Script Loading Plugin +0ms /Users/robellis/projects/bot/brit/plugins aGroup
+Script Loading Plugin +0ms /Users/robellis/projects/bot/brit/plugins weather
+Normalizer Loaded File +0ms { key: '_sys', file: 'systemessentials.txt' }
+Normalizer Loaded File +4ms { key: '_extra', file: 'substitutes.txt' }
+Normalizer Loaded File +116ms { key: '_contractions', file: 'contractions.txt' }
+Normalizer Loaded File +14ms { key: '_interjections', file: 'interjections.txt' }
+Normalizer Loaded File +65ms { key: '_britsh', file: 'british.txt' }
+Normalizer Loaded File +198ms { key: '_spellfix', file: 'spellfix.txt' }
+Normalizer Loaded File +314ms { key: '_texting', file: 'texting.txt' }
+Normalizer Done Reading Subs +7ms
+Normalizer Done Loading files +1ms
+Script Questions Loaded +751ms
+Script System Loaded, waiting for replies +0ms
+TCP server running on port 2000.
+```
+
+This walks through the entire initialization process, showing various plugins loaded and is waiting to start chatting. Once I open a telnet connection, we get much more output.
+
+The message will walk through every piece of the framework showing how it gets to the final output. Usually the most important part of this process is to see what the message object looks like given your input, and how  GetReply tries to match it with a given trigger.
+```
+GetReply Searching their topic 'random' for a match... +2ms
+GetReply itorTopic +0ms __pre__
+GetReply itorTopic +0ms random
+GetReply Try to match 'test' against 9b9265b ((?:.*?)) +1ms
+GetReply Try to match 'test' against 9b9265b ((?:.*?)) +0ms
+GetReply Found a match! +0ms
+GetReply Match found in Topic +0ms random
+GetReply itorTopic +0ms __post__
+GetReply Did we match? +0ms { trigger: '(?:.*?)',
+options: { isQuestion: false, qType: false, qSubType: false },
+reply: { '37c53b58': 'okay ~somethingmadeup {topic=car}' } }
+GetReply Looking at choices: +1ms [ 'okay ~somethingmadeup {topic=car}' ]
+GetReply We like this choice +0ms okay ~somethingmadeup {topic=car}
+```
+
+If you recall, the system will process pre topics, than your current topic, followed by the post topics, in our case the default random topic.
+
+If you notice for each trigger, we will have two
+```
+GetReply Try to match 'test' against 9b9265b ((?:.*?)) +1ms
+```
+
+This is because we will try to match against the given input as well as the input lemmatized.
+Finally, we see we do indeed have a match, and the system will show us what reply it choose, providing we had more than one.
