@@ -3,7 +3,7 @@
 SuperScript is a dialog system + bot engine for creating human-like conversation chat bots. It exposes an expressive script for crafting dialogue and features text-expansion using WordNet and information retrieval and extraction using ConceptNet.
 
 ## What comes in the box
-
+<hr>
 * Dialog engine
 * Multi-user platform for easy intergration with group chat systems
 * Message pipeline with POS tagging, sentence analysys and question tagging
@@ -108,10 +108,8 @@ Variable length wildcards are great for capturing input where an adjective might
 
 If you know exactly how many words you want to accept, but don't want to list what the words are, then an exact length wildcard might be what you're after.
 
+The syntax is `*n `, where `n` is the exact number of words you want to let through.
 ```
-+ example trigger
-- example reply
++ hello *2
 ```
-
-* Matches **this rule**
-* Does not match **this rule**
+The above will now match Hello John Doe but fail to match hello or hello John. The wildcards will be captured by the system and can be used in replies.
