@@ -219,52 +219,48 @@ We can also match based on the type of input. In the future, we may look at othe
 
 SuperScript supports 8 broad categories and over 40 sub-categories with 80% accuracy:
 ```
-**ABBR**     **abbreviation**
-* * abb    |    abbreviation
-* * exp    |    expression abbreviated
-
-**ENTY**     |      **entities**
-* *    animal    |    animals
-* *    body    |    organs of body
-* *    color    |    colors
-* *    creative     |    inventions, books and other creative pieces
-* *    currency    |    currency names
-* *    event                 events
-* *   food		food
-* *   instrument	musical instrument
-* *   lang		languages
-* *   letter		letters like a-z
-* *   other		other entities
-* *   plant		plants
-* *   product	products
-* *   religion	religions
-* *   sport   	sports
-* *   substance	elements and substances
-* *   symbol	symbols and signs
-* *   technique	techniques and methods
-* *   term    	equivalent terms
-* *   vehicle 	vehicles
-* *   word    	words with a special property
-
-**DESC**      	**description and abstract concepts**
+**ABBR		abbreviation**
+  abb		abbreviation
+  exp		expression abbreviated
+**ENTY		entities**
+  animal	animals
+  body		organs of body
+  color		colors
+  creative	inventions, books and other creative pieces
+  currency	currency names
+  event		events
+  food		food
+  instrument	musical instrument
+  lang		languages
+  letter		letters like a-z
+  other		other entities
+  plant		plants
+  product	products
+  religion	religions
+  sport   	sports
+  substance	elements and substances
+  symbol	symbols and signs
+  technique	techniques and methods
+  term    	equivalent terms
+  vehicle 	vehicles
+  word    	words with a special property
+**DESC      	description and abstract concepts**
   def     	definition of sth.
   desc    	description of sth.
   manner  	manner of an action
   reason  	reasons
-
-**HUM**       	**human beings**
+**HUM       	human beings**
   group   	a group or organization of persons
   ind     	an individual
   title		title of a person
   desc    	description of a person
-**LOC**       	**locations**
+**LOC       	locations**
   city    	cities
   country 	countries
   mountain	mountains
   other   	other locations
   state   	states
-
-**NUM**       	**numeric values**
+**NUM       	numeric values**
   code    	postcodes, phone number or other codes
   count   	number of sth.
   expression	numeric mathematical expression
