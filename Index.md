@@ -218,32 +218,32 @@ matches **Is your car green or blue?** but will fail to match **Is your car gree
 We can also match based on the type of input. In the future, we may look at other types of classification that follow more linguistic types like speech acts (http://www.wikiwand.com/en/Speech_act) and adjacency pairs.
 
 SuperScript supports 8 broad categories and over 40 sub-categories with 80% accuracy:
-* **ABBR**     **abbreviation**
-* * abb <nbsp> abbreviation
-* * exp                 expression abbreviated
+**ABBR**     **abbreviation**
+* * abb    |    abbreviation
+* * exp    |    expression abbreviated
 
-**ENTY**                 **entities**
-   animal                 animals
-   body                 organs of body
-   color                 colors
-   creative                 inventions, books and other creative pieces
-   currency                 currency names
-   event                 events
-  food		food
-  instrument	musical instrument
-  lang		languages
-  letter		letters like a-z
-  other		other entities
-  plant		plants
-  product	products
-  religion	religions
-  sport   	sports
-  substance	elements and substances
-  symbol	symbols and signs
-  technique	techniques and methods
-  term    	equivalent terms
-  vehicle 	vehicles
-  word    	words with a special property
+**ENTY**     |      **entities**
+* *    animal    |    animals
+* *    body    |    organs of body
+* *    color    |    colors
+* *    creative     |    inventions, books and other creative pieces
+* *    currency    |    currency names
+* *    event                 events
+* *   food		food
+* *   instrument	musical instrument
+* *   lang		languages
+* *   letter		letters like a-z
+* *   other		other entities
+* *   plant		plants
+* *   product	products
+* *   religion	religions
+* *   sport   	sports
+* *   substance	elements and substances
+* *   symbol	symbols and signs
+* *   technique	techniques and methods
+* *   term    	equivalent terms
+* *   vehicle 	vehicles
+* *   word    	words with a special property
 
 **DESC**      	**description and abstract concepts**
   def     	definition of sth.
