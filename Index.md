@@ -624,6 +624,12 @@ The basic flow for each message cycle is as follows (keep in mind that system to
 1. Any remaining topics
 1. Post topic
 
+1. Pre topic
+2. Current topic
+3. Next best matched topic(s)
+4. Any remaining topics
+5. Post topic
+
 You can match more than once. Providing your match does not produce any output, the system will keep looking for matches. This is extra helpful when you have plugins or functions that try to do extra parsing on the message or make assumptions that may be false.
 Note that the goal of SuperScript is to create human-like chatbots, and this is why the topic flow is not as deterministic as RiveScript or Hubot. The lack of keep and arbitrary feeling rules for picking or switching topics makes creating deterministic bots more difficult, but it is better for simulating how real people act (“Hey, I got bored and changed the topic to something else, maybe”).
 
@@ -806,4 +812,5 @@ GetReply Try to match 'test' against 9b9265b ((?:.*?)) +1ms
 ```
 
 This is because we will try to match against the given input as well as the input lemmatized.
+
 Finally, we see we do indeed have a match, and the system will show us what reply it choose, providing we had more than one.
