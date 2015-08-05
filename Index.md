@@ -618,11 +618,6 @@ Nostay can be used to bounce from one topic, but return back to the previous top
 As noted earlier, the topic logic has improved to allow for easier scripting, and your bot should have access to more gambits. It is important that your topics have well defined keywords, this will help when trying to figure out what topic to check next.
 
 The basic flow for each message cycle is as follows (keep in mind that system topics will never appear in the normal flow):
-1. Pre topic
-1. Current topic
-1. Next best matched topic(s)
-1. Any remaining topics
-1. Post topic
 
 1. Pre topic
 2. Current topic
